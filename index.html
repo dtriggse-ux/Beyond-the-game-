@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the Game · Confidence Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f5f3ee; --surface:#fcfcfb; --surface-2:#efece5; --line:#e2ded4;
+  --ink:#12161f; --ink-2:#52514e; --ink-3:#8a877f;
+  --accent:#eb6834; --accent-ink:#b8461a; --accent-soft:#fde6db;
+  --series-1:#2a78d6; --series-soft:#dce9f9;
+  --good:#1a7f4b; --good-soft:#dcf1e4;
+  --radius:16px; --shadow:0 1px 2px rgba(18,22,31,.05),0 6px 24px rgba(18,22,31,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#121211; --surface:#1a1a19; --surface-2:#232321; --line:#2f2f2c;
+    --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8f8e86;
+    --accent:#d95926; --accent-ink:#f08a5e; --accent-soft:#3a2219;
+    --series-1:#3987e5; --series-soft:#1d2a3b;
+    --good:#4cc485; --good-soft:#173123;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121211; --surface:#1a1a19; --surface-2:#232321; --line:#2f2f2c;
+  --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8f8e86;
+  --accent:#d95926; --accent-ink:#f08a5e; --accent-soft:#3a2219;
+  --series-1:#3987e5; --series-soft:#1d2a3b;
+  --good:#4cc485; --good-soft:#173123;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;padding:28px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex:none}
+.brand-name{font-family:Archivo;font-weight:900;font-size:17px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+.brand-name small{display:block;font:600 11px Inter;letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase;margin-top:2px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:600;font-size:14px}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+.nav svg{width:18px;height:18px;flex:none}
+.side-foot{margin-top:auto;font-size:12px;color:var(--ink-3);padding:0 10px;display:flex;flex-direction:column;gap:8px}
+.save-state{display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
+.save-state.ok .dot{background:var(--good)}
+.save-state.busy .dot{background:var(--accent)}
+.linkbtn{background:none;border:0;padding:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font-size:12px;text-align:left}
+.linkbtn:hover{color:var(--ink)}
+/* main */
+main{padding:36px clamp(18px,4vw,48px) 96px;max-width:1180px;width:100%}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.eyebrow{font:700 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:6px}
+h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.05}
+.sub{color:var(--ink-2);margin:6px 0 0;max-width:60ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;font-weight:800;margin-bottom:4px}
+.card .hint{color:var(--ink-3);font-size:13px;margin:0 0 16px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.span2{grid-column:span 2}
+/* forms */
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;color:var(--ink);outline:none}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--series-1);box-shadow:0 0 0 3px var(--series-soft)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);font-weight:700;font-size:14px;cursor:pointer}
+.btn:hover{opacity:.9}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:6px 12px;font-size:13px}
+.icon-btn{background:none;border:0;color:var(--ink-3);cursor:pointer;padding:6px;border-radius:8px;font-size:13px;font-weight:600}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+.icon-btn.danger{color:var(--accent-ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* scale picker */
+.scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.scale.five{grid-template-columns:repeat(5,1fr)}
+.scale button{aspect-ratio:1/1;max-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:800 16px Archivo;cursor:pointer;color:var(--ink-2)}
+.scale button:hover{border-color:var(--ink-3)}
+.scale button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.scale-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.dim{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.dim:first-child{border-top:0}
+.dim .name{font-weight:700;font-size:14px}
+.dim .name small{display:block;color:var(--ink-3);font-weight:500;font-size:12px}
+/* profile hero */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;background:var(--ink);color:var(--surface);border-radius:20px;padding:26px 28px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;border:36px solid var(--accent);opacity:.9}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font:900 32px Archivo;color:#fff;position:relative;z-index:1}
+.hero h2{font-size:30px;font-weight:900;line-height:1}
+.hero .meta{opacity:.75;margin-top:6px;font-weight:500}
+.jersey{font:900 64px/1 Archivo;position:relative;z-index:1;color:var(--surface);-webkit-text-stroke:0;opacity:.95}
+.mantra{font-family:Archivo;font-weight:800;font-size:20px;line-height:1.25}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--surface-2);font-size:12px;font-weight:700;color:var(--ink-2)}
+.tag.accent{background:var(--accent-soft);color:var(--accent-ink)}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.blue{background:var(--series-soft);color:var(--series-1)}
+/* lists */
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.score-badge{width:46px;height:46px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font:900 20px Archivo}
+.item h3{font-size:15px;font-weight:800}
+.item p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
+.muted{color:var(--ink-3);font-size:13px}
+.empty{padding:28px;text-align:center;color:var(--ink-3);border:1.5px dashed var(--line);border-radius:14px}
+/* progress */
+.bar{height:8px;background:var(--surface-2);border-radius:999px;position:relative;overflow:visible}
+.bar > i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--series-1)}
+.bar > b{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-1.5px)}
+.bar.good > i{background:var(--good)}
+/* skills */
+.skill{padding:16px 0;border-top:1px solid var(--line)}
+.skill:first-child{border-top:0}
+.skill-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
+.skill-num{font:900 22px Archivo}
+.skill-num small{font:600 13px Inter;color:var(--ink-3)}
+.mini-scale{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.mini-scale button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.mini-scale button:hover{border-color:var(--ink)}
+.mini-scale button.cur{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.spark{display:block}
+/* timeline */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl{position:relative;padding:0 0 22px}
+.tl::before{content:"";position:absolute;left:-26px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.tl.milestone::before{background:var(--accent)}
+.tl .date{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.tl h3{font-size:17px;font-weight:800;margin:2px 0 4px}
+/* goals */
+.goal{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.goal.done{background:var(--good-soft);border-color:transparent}
+.goal h3{font-size:17px;font-weight:800}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.steps label{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:4px 0}
+.steps input{width:18px;height:18px;accent-color:var(--good)}
+.steps .done-t{text-decoration:line-through;color:var(--ink-3)}
+/* dashboard */
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.stat .v{font:900 40px/1 Archivo}
+.stat .v small{font:600 15px Inter;color:var(--ink-3)}
+.stat .d{font-size:13px;color:var(--ink-2)}
+.chart-wrap{position:relative}
+.tooltip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:5}
+.tooltip b{font-size:14px}
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th,table.data td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.data th{color:var(--ink-3);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink-3)}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(10,12,16,.5);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:18px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h2{font-size:22px;font-weight:900;margin-bottom:16px}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.welcome{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}
+.big-quote{font:900 clamp(26px,3.6vw,38px)/1.08 Archivo}
+.big-quote em{font-style:normal;color:var(--accent)}
+/* mobile */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);z-index:40}
+  .brand,.side-foot{display:none}
+  .nav{display:flex;width:100%;justify-content:space-around}
+  .nav a{flex-direction:column;gap:2px;font-size:10px;padding:6px 4px;flex:1;text-align:center}
+  .nav a span{white-space:nowrap}
+  main{padding-top:24px}
+  .g2,.g3,.g4,.welcome{grid-template-columns:1fr}
+  .g4.stats{grid-template-columns:repeat(2,1fr)}
+  .span2{grid-column:auto}
+  .hero{grid-template-columns:auto 1fr}
+  .jersey{display:none}
+  .dim{grid-template-columns:1fr}
+  .mobile-head{display:flex!important}
+}
+.mobile-head{display:none;align-items:center;justify-content:space-between;margin-bottom:18px}
+@media (max-width:520px){ .scale{grid-template-columns:repeat(5,1fr)} .scale button{max-height:44px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 18 L10 11 L14 14 L20 6" stroke="#eb6834" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="6" r="2.4" fill="#fff"/></svg></div>
+      <div class="brand-name">Beyond<br>the Game<small>Confidence tracker</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="save-state" id="saveState"><span class="dot"></span><span id="saveText">Loading…</span></div>
+      <button class="linkbtn" id="themeBtn">Switch theme</button>
+      <button class="linkbtn" id="sampleBtn">Load sample data</button>
+      <button class="linkbtn" id="resetBtn">Reset all data</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- state ---------- */
+const EMPTY = () => ({profile:{name:"",sport:"",position:"",team:"",jersey:"",years:"",why:"",mantra:"",strengths:["","",""]},checkins:[],skills:[],achievements:[],goals:[]});
+let S = EMPTY();
+let store = null; // {load, save, kind}
+const LS_KEY = "btg-tracker-v1";
+
+const ICONS = {
+  dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3v6h8V3zM3 21h8v-4H3z"/></svg>',
+  profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  checkin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9-9.2C1.6 8.3 4 5 7.3 5c2 0 3.6 1.2 4.7 2.8C13.1 6.2 14.7 5 16.7 5 20 5 22.4 8.3 21 11.8 19 16.6 12 21 12 21z"/></svg>',
+  skills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>',
+  achievements:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>'
+};
+const VIEWS = [
+  ["dashboard","Dashboard"],["profile","Profile"],["checkin","Check-In"],["skills","Skills"],["achievements","Wins"],["goals","Goals"]
+];
+const DIMS = [
+  ["focus","Focus","Locked in, present"],
+  ["energy","Body & energy","Rested, fueled, ready"],
+  ["selftalk","Self-talk","How I spoke to myself"],
+  ["prep","Preparation","Felt ready for today"]
+];
+const MOODS = ["Fired up","Calm","Steady","Nervous","Frustrated","Drained"];
+const CONTEXTS = ["Practice","Game day","Training","Rest day","Off-field"];
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2,10);
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtDate = (iso, opt={month:"short",day:"numeric"}) => { if(!iso) return ""; const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined,opt); };
+const daysBetween = (a,b) => { const p=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)}; return Math.round((p(b)-p(a))/864e5); };
+const shiftDate = (iso,n) => { const [y,m,d]=iso.split("-").map(Number); const t=new Date(Date.UTC(y,m-1,d+n)); return t.toISOString().slice(0,10); };
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const r1 = n => n==null ? "–" : (Math.round(n*10)/10).toString();
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2000); }
+function initials(n){ return (n||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase() || "?"; }
+const sortedCheckins = () => [...S.checkins].sort((a,b)=> a.date===b.date ? (a.ts||0)-(b.ts||0) : a.date<b.date?-1:1);
+const skillCurrent = s => s.history.length ? [...s.history].sort((a,b)=>a.date<b.date?-1:1).at(-1).rating : 0;
+const skillFirst = s => s.history.length ? [...s.history].sort((a,b)=>a.date<b.date?-1:1)[0].rating : 0;
+const goalPct = g => g.status==="done" ? 100 : (g.steps.length ? Math.round(100*g.steps.filter(x=>x.done).length/g.steps.length) : (g.progress||0));
+
+/* ---------- persistence ---------- */
+function setSave(kind,text){ const el=$("#saveState"); el.className="save-state "+kind; $("#saveText").textContent=text; }
+let saveTimer=null, saving=false, pending=false;
+function persist(){ clearTimeout(saveTimer); saveTimer=setTimeout(flush,600); setSave("busy","Saving…"); }
+async function flush(){
+  if(!store){ setSave("","Not saved"); return; }
+  if(saving){ pending=true; return; }
+  saving=true;
+  try{ await store.save(JSON.parse(JSON.stringify(S))); setSave("ok", store.kind==="cloud" ? "Saved to your account" : "Saved in this browser"); }
+  catch(e){ console.warn(e); setSave("","Couldn't save — try again"); }
+  saving=false;
+  if(pending){ pending=false; flush(); }
+}
+function localStore(){
+  return {kind:"local",
+    load: async()=>{ try{ const v=localStorage.getItem(LS_KEY); return v?JSON.parse(v):null; }catch(e){ return null; } },
+    save: async(d)=>{ try{ localStorage.setItem(LS_KEY, JSON.stringify(d)); }catch(e){ throw e; } }
+  };
+}
+function normalize(d){
+  const b=EMPTY(); if(!d||typeof d!=="object") return b;
+  const p=Object.assign(b.profile, d.profile||{}); if(!Array.isArray(p.strengths)) p.strengths=["","",""];
+  while(p.strengths.length<3) p.strengths.push("");
+  return {profile:p, checkins:d.checkins||[], skills:(d.skills||[]).map(s=>({...s,history:s.history||[]})), achievements:d.achievements||[], goals:(d.goals||[]).map(g=>({...g,steps:g.steps||[]}))};
+}
+async function initStore(){
+  let cloud=null;
+  try{
+    if(window.claude && typeof window.claude.use==="function"){
+      const timeout = new Promise(r=>setTimeout(()=>r(null),10000));
+      const [db,user] = await Promise.race([Promise.all([window.claude.use("db"),window.claude.use("user")]), timeout.then(()=>[null,null])]);
+      if(db && user){
+        const id = await user.id();
+        if(id){
+          const ref = db.collection("data/users/"+id).doc("tracker");
+          cloud = {kind:"cloud",
+            load: async()=>{ const snap=await ref.get(); if(!snap) return null; const d = typeof snap.data==="function" ? snap.data() : (snap.data!==undefined ? snap.data : snap); if(d && d.state) { try{ return JSON.parse(d.state); }catch(e){ return null; } } return null; },
+            save: async(d)=>{ await ref.set({state:JSON.stringify(d), updated:Date.now()}); }
+          };
+        }
+      }
+    }
+  }catch(e){ console.warn("cloud store unavailable", e); cloud=null; }
+  store = cloud || localStore();
+  let data=null;
+  try{ data = await store.load(); }catch(e){ console.warn(e); }
+  if(!data && store.kind==="cloud"){ // migrate a local copy if present
+    const local = await localStore().load(); if(local){ data=local; }
+  }
+  S = normalize(data);
+  setSave("ok", store.kind==="cloud" ? "Saved to your account" : "Saved in this browser");
+  render();
+}
+
+/* ---------- routing ---------- */
+function current(){ const h=location.hash.replace("#",""); return VIEWS.some(v=>v[0]===h) ? h : "dashboard"; }
+function renderNav(){
+  const cur=current();
+  $("#nav").innerHTML = VIEWS.map(([k,l])=>`<a href="#${k}" ${k===cur?'aria-current="page"':''}>${ICONS[k]}<span>${l}</span></a>`).join("");
+}
+window.addEventListener("hashchange", ()=>{ render(); window.scrollTo(0,0); });
+
+function render(){
+  renderNav();
+  const v=current();
+  const m=$("#main");
+  m.innerHTML = mobileHead() + ({dashboard:vDashboard,profile:vProfile,checkin:vCheckin,skills:vSkills,achievements:vAchievements,goals:vGoals}[v])();
+  after[v] && after[v]();
+}
+function mobileHead(){
+  return `<div class="mobile-head"><div class="row" style="gap:8px"><div class="brand-mark" style="width:30px;height:30px;border-radius:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18 L10 11 L14 14 L20 6" stroke="#eb6834" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b class="display" style="font-weight:900;text-transform:uppercase;font-size:14px">Beyond the Game</b></div><button class="icon-btn" data-act="menu">More</button></div>`;
+}
+const after = {};
+
+/* ---------- DASHBOARD ---------- */
+function vDashboard(){
+  const name = S.profile.name ? S.profile.name.split(" ")[0] : "";
+  const hasAny = S.checkins.length||S.skills.length||S.goals.length||S.achievements.length;
+  if(!hasAny) return `
+    <div class="page-head"><div><div class="eyebrow">Progress dashboard</div><h1>${name?`Welcome, ${esc(name)}.`:"Welcome."}</h1></div></div>
+    <div class="card welcome">
+      <div>
+        <div class="big-quote">Confidence is a skill.<br><em>Train it like one.</em></div>
+        <p class="sub" style="margin-top:14px">Check in on how you feel, track the skills you're building, and keep a record of every win — on the field and off it. Your dashboard fills in as you go.</p>
+        <div class="row" style="margin-top:18px"><a class="btn accent" href="#profile">Set up my profile</a><a class="btn ghost" href="#checkin">Do my first check-in</a></div>
+      </div>
+      <div class="list">
+        ${[["profile","Athlete Profile","Who you are beyond the stats"],["checkin","Confidence Check-In","A 60-second gut check, any day"],["skills","Skills Tracker","Rate yourself, watch the climb"],["achievements","Wins & Milestones","Every win counts — write it down"],["goals","Personal Goals","Big goals, broken into steps"]].map(([k,t,d])=>`<a href="#${k}" class="item" style="text-decoration:none;color:inherit;grid-template-columns:auto 1fr"><div class="score-badge" style="width:40px;height:40px"><span style="width:18px;height:18px;display:block">${ICONS[k]}</span></div><div><h3>${t}</h3><p>${d}</p></div></a>`).join("")}
+        <button class="btn ghost sm" data-act="sample" style="margin-top:14px;align-self:flex-start">Or explore with sample data</button>
+      </div>
+    </div>`;
+
+  const cks = sortedCheckins();
+  const last = cks.at(-1);
+  const t = today();
+  const in7 = cks.filter(c=>daysBetween(c.date,t)>=0 && daysBetween(c.date,t)<7).map(c=>c.overall);
+  const prev7 = cks.filter(c=>daysBetween(c.date,t)>=7 && daysBetween(c.date,t)<14).map(c=>c.overall);
+  const a7=avg(in7), p7=avg(prev7);
+  // streak: consecutive days ending today or yesterday
+  const dates=new Set(cks.map(c=>c.date)); let streak=0; let d=dates.has(t)?t:shiftDate(t,-1);
+  while(dates.has(d)){ streak++; d=shiftDate(d,-1); }
+  const gDone=S.goals.filter(g=>goalPct(g)===100).length;
+  const skillGain = S.skills.length ? avg(S.skills.map(s=>skillCurrent(s)-skillFirst(s))) : null;
+  const delta = (a7!=null && p7!=null) ? a7-p7 : null;
+
+  return `
+  <div class="page-head"><div><div class="eyebrow">Progress dashboard</div><h1>${name?`${esc(name)}'s progress`:"Your progress"}</h1><p class="sub">${last?`Last check-in ${fmtDate(last.date,{weekday:"long",month:"short",day:"numeric"})}.`:"No check-ins yet."}</p></div>
+  <a class="btn accent" href="#checkin">+ Check in today</a></div>
+
+  <div class="grid g4 stats">
+    <div class="card stat"><span class="k">Confidence · 7 days</span><span class="v">${r1(a7)}<small> / 10</small></span><span class="d">${delta==null?(a7==null?"Check in this week":"First week of data"):(delta>=0?`▲ ${r1(delta)} vs. week before`:`▼ ${r1(Math.abs(delta))} vs. week before`)}</span></div>
+    <div class="card stat"><span class="k">Check-in streak</span><span class="v">${streak}<small> day${streak===1?"":"s"}</small></span><span class="d">${S.checkins.length} check-ins total</span></div>
+    <div class="card stat"><span class="k">Goals complete</span><span class="v">${gDone}<small> / ${S.goals.length}</small></span><span class="d">${S.goals.length-gDone} in progress</span></div>
+    <div class="card stat"><span class="k">Skill growth</span><span class="v">${skillGain==null?"–":(skillGain>=0?"+":"")+r1(skillGain)}<small> pts</small></span><span class="d">Avg. across ${S.skills.length} skill${S.skills.length===1?"":"s"}</span></div>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card span2">
+      <div class="spread"><div><h2>Confidence over time</h2><p class="hint" style="margin:0">Overall rating, last 30 check-ins</p></div>
+      <div class="seg" role="group" aria-label="View"><button aria-pressed="true" data-trend="chart">Chart</button><button aria-pressed="false" data-trend="table">Table</button></div></div>
+      <div id="trend" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>Mindset breakdown</h2><p class="hint">Average of the last 14 days, out of 5</p>
+      ${mindsetBars(cks)}
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card">
+      <div class="spread"><h2>Skills</h2><a class="icon-btn" href="#skills">View all</a></div>
+      <p class="hint">Current rating · <span style="display:inline-block;width:3px;height:11px;background:var(--ink);vertical-align:-1px;border-radius:2px"></span> target</p>
+      ${S.skills.length? S.skills.slice(0,5).map(s=>{const c=skillCurrent(s);return `<div style="margin-bottom:14px"><div class="spread" style="font-size:14px;margin-bottom:6px"><b>${esc(s.name)}</b><span class="muted">${c} / ${s.target||10}</span></div><div class="bar" title="${esc(s.name)}: ${c} of target ${s.target}"><i style="width:${c*10}%"></i>${s.target?`<b style="left:${s.target*10}%"></b>`:""}</div></div>`}).join("") : `<div class="empty">No skills yet. <a href="#skills">Add one</a></div>`}
+    </div>
+    <div class="card">
+      <div class="spread"><h2>Goals</h2><a class="icon-btn" href="#goals">View all</a></div>
+      <p class="hint">Progress toward each goal</p>
+      ${S.goals.length? S.goals.slice(0,5).map(g=>{const p=goalPct(g);return `<div style="margin-bottom:14px"><div class="spread" style="font-size:14px;margin-bottom:6px"><b>${esc(g.title)}</b><span class="muted">${p}%</span></div><div class="bar ${p===100?"good":""}"><i style="width:${p}%"></i></div></div>`}).join("") : `<div class="empty">No goals yet. <a href="#goals">Set one</a></div>`}
+    </div>
+    <div class="card">
+      <div class="spread"><h2>Recent wins</h2><a class="icon-btn" href="#achievements">View all</a></div>
+      <p class="hint">Your latest achievements</p>
+      ${S.achievements.length? `<div class="list">${[...S.achievements].sort((a,b)=>a.date<b.date?1:-1).slice(0,4).map(a=>`<div class="item" style="grid-template-columns:1fr auto"><div><h3>${esc(a.title)}</h3><p class="muted">${fmtDate(a.date,{month:"short",day:"numeric",year:"numeric"})}</p></div><span class="tag ${a.milestone?"accent":""}">${esc(a.category)}</span></div>`).join("")}</div>` : `<div class="empty">Nothing logged yet. <a href="#achievements">Add a win</a></div>`}
+    </div>
+  </div>`;
+}
+function mindsetBars(cks){
+  const t=today(); const recent=cks.filter(c=>daysBetween(c.date,t)<14);
+  const use = recent.length?recent:cks.slice(-7);
+  if(!use.length) return `<div class="empty">Check in to see your breakdown.</div>`;
+  return DIMS.map(([k,l])=>{ const v=avg(use.map(c=>c[k]).filter(x=>x!=null)); return `<div style="margin-bottom:16px"><div class="spread" style="font-size:14px;margin-bottom:6px"><b>${l}</b><span class="muted">${r1(v)}</span></div><div class="bar" title="${l}: ${r1(v)} of 5"><i style="width:${(v||0)/5*100}%"></i></div></div>`; }).join("") +
+  (()=>{ const lo=DIMS.map(([k,l])=>[l,avg(use.map(c=>c[k]).filter(x=>x!=null))]).sort((a,b)=>a[1]-b[1])[0]; const hi=DIMS.map(([k,l])=>[l,avg(use.map(c=>c[k]).filter(x=>x!=null))]).sort((a,b)=>b[1]-a[1])[0]; return `<p class="muted" style="margin:4px 0 0">Strongest: <b style="color:var(--ink)">${hi[0]}</b>. Room to grow: <b style="color:var(--ink)">${lo[0]}</b>.</p>`; })();
+}
+let trendMode="chart";
+after.dashboard = function(){
+  document.querySelectorAll("[data-trend]").forEach(b=>b.onclick=()=>{ trendMode=b.dataset.trend; document.querySelectorAll("[data-trend]").forEach(x=>x.setAttribute("aria-pressed",x===b)); drawTrend(); });
+  drawTrend();
+};
+function drawTrend(){
+  const el=$("#trend"); if(!el) return;
+  const data=sortedCheckins().slice(-30);
+  if(!data.length){ el.innerHTML=`<div class="empty">Your confidence trend appears after your first check-in.</div>`; return; }
+  if(trendMode==="table"){
+    el.innerHTML=`<div style="max-height:260px;overflow:auto"><table class="data"><thead><tr><th>Date</th><th>Context</th><th>Overall</th>${DIMS.map(d=>`<th>${d[1]}</th>`).join("")}</tr></thead><tbody>${[...data].reverse().map(c=>`<tr><td>${fmtDate(c.date)}</td><td>${esc(c.context||"")}</td><td><b>${c.overall}</b></td>${DIMS.map(d=>`<td>${c[d[0]]??"–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return;
+  }
+  const W=Math.max(280, el.clientWidth), H=240, pl=30, pr=14, pt=14, pb=28;
+  const iw=W-pl-pr, ih=H-pt-pb;
+  const x=i=> pl + (data.length===1? iw/2 : i*iw/(data.length-1));
+  const y=v=> pt + ih - (v-0)/10*ih;
+  const pts=data.map((c,i)=>[x(i),y(c.overall)]);
+  const line = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
+  const area = line + `L${pts.at(-1)[0].toFixed(1)},${y(0)}L${pts[0][0].toFixed(1)},${y(0)}Z`;
+  const grid=[0,2,4,6,8,10].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${v}</text>`).join("");
+  const step=Math.max(1,Math.ceil(data.length/6));
+  const xl=data.map((c,i)=> (i%step===0||i===data.length-1)?`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${fmtDate(c.date)}</text>`:"").join("");
+  const lastP=pts.at(-1);
+  el.innerHTML=`<div class="chart-wrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of overall confidence ratings over the last ${data.length} check-ins">
+    <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--series-1)" stop-opacity=".18"/><stop offset="1" stop-color="var(--series-1)" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${xl}
+    <path d="${area}" fill="url(#ga)"/>
+    <path d="${line}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lastP[0]}" cy="${lastP[1]}" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"/>
+    <text x="${Math.min(lastP[0], W-pr-4)}" y="${lastP[1]-12}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${data.at(-1).overall}</text>
+    <line id="xh" y1="${pt}" y2="${pt+ih}" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+    <circle id="hd" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2" opacity="0"/>
+    <rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent" id="hit"/>
+  </svg><div class="tooltip" id="tt"></div></div>`;
+  const svg=el.querySelector("svg"), tt=el.querySelector("#tt"), xh=el.querySelector("#xh"), hd=el.querySelector("#hd");
+  const move=e=>{
+    const r=svg.getBoundingClientRect(); const mx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    let bi=0,bd=1e9; pts.forEach((p,i)=>{const dd=Math.abs(p[0]-mx); if(dd<bd){bd=dd;bi=i;}});
+    const c=data[bi], p=pts[bi];
+    xh.setAttribute("x1",p[0]); xh.setAttribute("x2",p[0]); xh.setAttribute("opacity",1);
+    hd.setAttribute("cx",p[0]); hd.setAttribute("cy",p[1]); hd.setAttribute("opacity",1);
+    tt.innerHTML=`${fmtDate(c.date,{weekday:"short",month:"short",day:"numeric"})} · ${esc(c.context||"")}<br><b>${c.overall}/10</b>${c.mood?` · ${esc(c.mood)}`:""}`;
+    tt.style.left=Math.min(Math.max(p[0],70),W-70)+"px"; tt.style.top=p[1]+"px"; tt.style.opacity=1;
+  };
+  const leave=()=>{ tt.style.opacity=0; xh.setAttribute("opacity",0); hd.setAttribute("opacity",0); };
+  const hit=el.querySelector("#hit"); hit.addEventListener("mousemove",move); hit.addEventListener("touchmove",move,{passive:true}); hit.addEventListener("mouseleave",leave); hit.addEventListener("touchend",leave);
+}
+let rsz; window.addEventListener("resize",()=>{ clearTimeout(rsz); rsz=setTimeout(()=>{ if(current()==="dashboard") drawTrend(); },150); });
+
+/* ---------- PROFILE ---------- */
+let editingProfile=false;
+function vProfile(){
+  const p=S.profile;
+  const empty=!p.name;
+  if(empty||editingProfile) return `
+  <div class="page-head"><div><div class="eyebrow">Athlete profile</div><h1>${empty?"Tell us about you":"Edit profile"}</h1><p class="sub">This is about the whole you — not just the stat line.</p></div></div>
+  <form class="card" id="profileForm">
+    <div class="grid g2">
+      <label class="f">Name<input type="text" name="name" value="${esc(p.name)}" placeholder="First and last name" required></label>
+      <label class="f">Sport<input type="text" name="sport" value="${esc(p.sport)}" placeholder="e.g. Basketball"></label>
+      <label class="f">Position / event<input type="text" name="position" value="${esc(p.position)}" placeholder="e.g. Point guard"></label>
+      <label class="f">Team / club / school<input type="text" name="team" value="${esc(p.team)}" placeholder="e.g. Westfield Hawks"></label>
+      <label class="f">Jersey number<input type="text" name="jersey" value="${esc(p.jersey)}" placeholder="e.g. 23" maxlength="3"></label>
+      <label class="f">Years playing<input type="number" min="0" max="60" name="years" value="${esc(p.years)}" placeholder="e.g. 6"></label>
+      <label class="f span2">Why I play<textarea name="why" placeholder="What do you love about your sport?">${esc(p.why)}</textarea></label>
+      <label class="f span2">My mantra<input type="text" name="mantra" value="${esc(p.mantra)}" placeholder="A phrase that resets you, e.g. “Next play.”"></label>
+      <div class="span2"><label class="f" style="margin-bottom:8px">Three strengths I bring — on or off the field</label>
+        <div class="grid g3">${p.strengths.map((s,i)=>`<input type="text" name="s${i}" value="${esc(s)}" placeholder="${["e.g. Court vision","e.g. Leadership","e.g. Never quits"][i]}">`).join("")}</div></div>
+    </div>
+    <div class="row" style="margin-top:20px;justify-content:flex-end">${!empty?`<button type="button" class="btn ghost" data-act="cancel-profile">Cancel</button>`:""}<button class="btn accent" type="submit">Save profile</button></div>
+  </form>`;
+  const strengths=p.strengths.filter(Boolean);
+  const cks=sortedCheckins();
+  return `
+  <div class="page-head"><div><div class="eyebrow">Athlete profile</div><h1>Beyond the stat line</h1></div><button class="btn ghost" data-act="edit-profile">Edit profile</button></div>
+  <div class="hero">
+    <div class="avatar">${esc(initials(p.name))}</div>
+    <div style="position:relative;z-index:1"><h2>${esc(p.name)}</h2><div class="meta">${[p.sport,p.position,p.team].filter(Boolean).map(esc).join(" · ")}${p.years?` · ${esc(p.years)} yrs playing`:""}</div></div>
+    ${p.jersey?`<div class="jersey">#${esc(p.jersey)}</div>`:"<div></div>"}
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card span2"><div class="eyebrow">Why I play</div><p style="margin:0;font-size:16px">${p.why?esc(p.why):'<span class="muted">Add what you love about your sport.</span>'}</p>
+      ${p.mantra?`<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="eyebrow">My mantra</div><div class="mantra">“${esc(p.mantra)}”</div></div>`:""}
+    </div>
+    <div class="card"><div class="eyebrow">Strengths I bring</div>
+      ${strengths.length?`<div class="list">${strengths.map((s,i)=>`<div class="item" style="grid-template-columns:auto 1fr;align-items:center"><div class="score-badge" style="width:36px;height:36px;font-size:16px;background:var(--accent-soft);color:var(--accent-ink)">${i+1}</div><b>${esc(s)}</b></div>`).join("")}</div>`:'<p class="muted">Add three strengths.</p>'}
+    </div>
+  </div>
+  <div class="grid g4 stats" style="margin-top:18px">
+    <div class="card stat"><span class="k">Check-ins</span><span class="v">${S.checkins.length}</span></div>
+    <div class="card stat"><span class="k">Avg. confidence</span><span class="v">${r1(avg(cks.map(c=>c.overall)))}</span></div>
+    <div class="card stat"><span class="k">Wins logged</span><span class="v">${S.achievements.length}</span></div>
+    <div class="card stat"><span class="k">Goals reached</span><span class="v">${S.goals.filter(g=>goalPct(g)===100).length}</span></div>
+  </div>`;
+}
+after.profile=function(){
+  const f=$("#profileForm"); if(!f) return;
+  f.onsubmit=e=>{ e.preventDefault(); const fd=new FormData(f);
+    S.profile={name:fd.get("name").trim(),sport:fd.get("sport").trim(),position:fd.get("position").trim(),team:fd.get("team").trim(),jersey:fd.get("jersey").trim(),years:fd.get("years"),why:fd.get("why").trim(),mantra:fd.get("mantra").trim(),strengths:[0,1,2].map(i=>fd.get("s"+i).trim())};
+    editingProfile=false; persist(); render(); toast("Profile saved");
+  };
+};
+
+/* ---------- CHECK-IN ---------- */
+let draft=null;
+function newDraft(){ return {date:today(),context:"Practice",overall:null,focus:null,energy:null,selftalk:null,prep:null,mood:"",win:"",mind:""}; }
+function vCheckin(){
+  if(!draft) draft=newDraft();
+  const d=draft;
+  const list=sortedCheckins().reverse();
+  return `
+  <div class="page-head"><div><div class="eyebrow">Confidence check-in</div><h1>How are you feeling today?</h1><p class="sub">Be honest — there are no wrong answers. Low days are data too, and they make the high days mean more.</p></div></div>
+  <div class="grid g3">
+  <form class="card span2" id="ckForm">
+    <div class="grid g2">
+      <label class="f">Date<input type="date" name="date" value="${d.date}" max="${today()}"></label>
+      <div class="f"><span style="font-size:13px;font-weight:600;color:var(--ink-2)">Today was a…</span><div class="chips" style="margin-top:6px">${CONTEXTS.map(c=>`<button type="button" class="chip" data-ctx="${c}" aria-pressed="${d.context===c}">${c}</button>`).join("")}</div></div>
+    </div>
+    <div style="margin-top:22px"><div class="spread"><b style="font-size:15px">Overall confidence</b><span class="muted" id="ovLabel">${d.overall?d.overall+" / 10":"Tap a number"}</span></div>
+      <div class="scale" style="margin-top:10px" role="group" aria-label="Overall confidence 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-ov="${n}" aria-pressed="${d.overall===n}">${n}</button>`).join("")}</div>
+      <div class="scale-ends"><span>Shaky</span><span>Unstoppable</span></div></div>
+    <div style="margin-top:22px"><b style="font-size:15px">Break it down</b> <span class="muted">· 1 = low, 5 = great</span>
+      <div style="margin-top:6px">${DIMS.map(([k,l,h])=>`<div class="dim"><div class="name">${l}<small>${h}</small></div><div class="scale five" role="group" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" data-dim="${k}" data-v="${n}" aria-pressed="${d[k]===n}" style="aspect-ratio:auto;height:40px">${n}</button>`).join("")}</div></div>`).join("")}</div></div>
+    <div style="margin-top:18px"><b style="font-size:15px">Mood in one word</b><div class="chips" style="margin-top:10px">${MOODS.map(m=>`<button type="button" class="chip" data-mood="${m}" aria-pressed="${d.mood===m}">${m}</button>`).join("")}</div></div>
+    <div class="grid g2" style="margin-top:20px">
+      <label class="f">One thing I did well<textarea name="win" placeholder="Even something small counts.">${esc(d.win)}</textarea></label>
+      <label class="f">What's on my mind<textarea name="mind" placeholder="Worries, wins, anything.">${esc(d.mind)}</textarea></label>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:18px"><span class="muted" id="ckErr"></span><button class="btn accent" type="submit">Save check-in</button></div>
+  </form>
+  <div class="card"><h2>Past check-ins</h2><p class="hint">${list.length} total</p>
+    ${list.length?`<div class="list" style="max-height:760px;overflow:auto">${list.map(c=>`<div class="item"><div class="score-badge" style="${c.overall>=7?"background:var(--series-soft);color:var(--series-1)":c.overall<=4?"background:var(--accent-soft);color:var(--accent-ink)":""}">${c.overall}</div><div><h3>${fmtDate(c.date,{weekday:"short",month:"short",day:"numeric"})}</h3><p class="muted" style="margin:0">${[c.context,c.mood].filter(Boolean).map(esc).join(" · ")}</p>${c.win?`<p style="margin-top:4px">✓ ${esc(c.win)}</p>`:""}</div><button class="icon-btn danger" data-del-ck="${c.id}" aria-label="Delete check-in">✕</button></div>`).join("")}</div>`:`<div class="empty">Your history will show up here.</div>`}
+  </div></div>`;
+}
+after.checkin=function(){
+  const f=$("#ckForm");
+  const sync=()=>{ const fd=new FormData(f); draft.date=fd.get("date")||today(); draft.win=fd.get("win"); draft.mind=fd.get("mind"); };
+  f.addEventListener("input",sync);
+  f.querySelectorAll("[data-ctx]").forEach(b=>b.onclick=()=>{ draft.context=b.dataset.ctx; f.querySelectorAll("[data-ctx]").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+  f.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>{ draft.mood = draft.mood===b.dataset.mood?"":b.dataset.mood; f.querySelectorAll("[data-mood]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mood===draft.mood)); });
+  f.querySelectorAll("[data-ov]").forEach(b=>b.onclick=()=>{ draft.overall=+b.dataset.ov; f.querySelectorAll("[data-ov]").forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#ovLabel").textContent=draft.overall+" / 10"; $("#ckErr").textContent=""; });
+  f.querySelectorAll("[data-dim]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dim; draft[k]=+b.dataset.v; f.querySelectorAll(`[data-dim="${k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+  f.onsubmit=e=>{ e.preventDefault(); sync();
+    if(!draft.overall){ $("#ckErr").textContent="Pick an overall confidence number first."; return; }
+    S.checkins.push({...draft,id:uid(),ts:Date.now()}); draft=null; persist(); render(); toast("Check-in saved — nice work showing up.");
+  };
+  document.querySelectorAll("[data-del-ck]").forEach(b=>b.onclick=()=>confirmDo("Delete this check-in?",()=>{ S.checkins=S.checkins.filter(c=>c.id!==b.dataset.delCk); persist(); render(); }));
+};
+
+/* ---------- SKILLS ---------- */
+const SKILL_CATS=["Technical","Physical","Tactical","Mental"];
+function spark(s){
+  const h=[...s.history].sort((a,b)=>a.date<b.date?-1:1); if(h.length<2) return "";
+  const W=120,H=32; const x=i=>2+i*(W-4)/(h.length-1); const y=v=>H-2-(v/10)*(H-4);
+  return `<svg class="spark" width="${W}" height="${H}" aria-label="Rating history: ${h.map(e=>e.rating).join(", ")}"><path d="${h.map((e,i)=>(i?"L":"M")+x(i)+","+y(e.rating)).join("")}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(h.length-1)}" cy="${y(h.at(-1).rating)}" r="3" fill="var(--series-1)"/></svg>`;
+}
+function vSkills(){
+  const byCat=SKILL_CATS.map(c=>[c,S.skills.filter(s=>s.category===c)]).filter(x=>x[1].length);
+  return `
+  <div class="page-head"><div><div class="eyebrow">Athletic skills tracker</div><h1>Skills you're building</h1><p class="sub">Rate yourself honestly from 1–10. Re-rate whenever you feel a shift — the history is where the confidence comes from.</p></div><button class="btn accent" data-act="add-skill">+ Add skill</button></div>
+  ${S.skills.length?`<div class="grid g2">${byCat.map(([cat,list])=>`<div class="card"><div class="spread"><h2>${cat}</h2><span class="tag blue">${list.length}</span></div>
+    ${list.map(s=>{const c=skillCurrent(s),f=skillFirst(s);return `<div class="skill">
+      <div class="skill-top"><div><b style="font-size:15px">${esc(s.name)}</b><div class="muted">${c-f>0?`▲ ${c-f} since you started`:s.history.length>1?"Holding steady":"Just started tracking"}${s.target?` · target ${s.target}`:""}</div></div>
+      <div class="row" style="gap:14px">${spark(s)}<div class="skill-num">${c}<small>/10</small></div></div></div>
+      <div class="bar"><i style="width:${c*10}%"></i>${s.target?`<b style="left:${s.target*10}%"></b>`:""}</div>
+      <div class="spread" style="margin-top:8px"><div class="mini-scale" aria-label="Update rating">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-rate="${s.id}" data-v="${n}" class="${n===c?"cur":""}" title="Rate ${n}">${n}</button>`).join("")}</div>
+      <div><button class="icon-btn" data-edit-skill="${s.id}">Edit</button><button class="icon-btn danger" data-del-skill="${s.id}">Delete</button></div></div>
+    </div>`}).join("")}</div>`).join("")}</div>`
+  :`<div class="card"><div class="empty">Add the skills you want to grow — like ball handling, sprint speed, reading the defense, or staying calm under pressure.<div style="margin-top:14px"><button class="btn accent" data-act="add-skill">+ Add your first skill</button></div></div></div>`}`;
+}
+after.skills=function(){
+  document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{ const s=S.skills.find(x=>x.id===b.dataset.rate); const v=+b.dataset.v; const t=today(); const ex=s.history.find(h=>h.date===t); if(ex) ex.rating=v; else s.history.push({date:t,rating:v}); persist(); render(); toast(`${s.name}: ${v}/10`); });
+  document.querySelectorAll("[data-edit-skill]").forEach(b=>b.onclick=()=>skillModal(S.skills.find(s=>s.id===b.dataset.editSkill)));
+  document.querySelectorAll("[data-del-skill]").forEach(b=>b.onclick=()=>confirmDo("Delete this skill and its history?",()=>{ S.skills=S.skills.filter(s=>s.id!==b.dataset.delSkill); persist(); render(); }));
+};
+function skillModal(s){
+  const isNew=!s;
+  openModal(`<h2>${isNew?"Add a skill":"Edit skill"}</h2><form id="mf" class="grid">
+    <label class="f">Skill<input type="text" name="name" required value="${esc(s?.name)}" placeholder="e.g. Free throws"></label>
+    <div class="grid g3">
+      <label class="f">Category<select name="category">${SKILL_CATS.map(c=>`<option ${s?.category===c?"selected":""}>${c}</option>`).join("")}</select></label>
+      ${isNew?`<label class="f">Where I am now<input type="number" name="rating" min="1" max="10" value="5" required></label>`:"<div></div>"}
+      <label class="f">Target<input type="number" name="target" min="1" max="10" value="${s?.target??8}"></label>
+    </div>
+    <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn accent">Save</button></div></form>`,
+  fd=>{ const name=fd.get("name").trim(); if(!name) return false;
+    if(isNew) S.skills.push({id:uid(),name,category:fd.get("category"),target:+fd.get("target")||null,history:[{date:today(),rating:Math.min(10,Math.max(1,+fd.get("rating")||5))}]});
+    else Object.assign(s,{name,category:fd.get("category"),target:+fd.get("target")||null});
+    persist(); render(); });
+}
+
+/* ---------- ACHIEVEMENTS ---------- */
+const ACH_CATS=["Game / competition","Training","Personal","Academic","Team","Community"];
+let achFilter="All";
+function vAchievements(){
+  const all=[...S.achievements].sort((a,b)=>a.date<b.date?1:-1);
+  const list=achFilter==="All"?all:achFilter==="Milestones"?all.filter(a=>a.milestone):all.filter(a=>a.category===achFilter);
+  const byYear={}; list.forEach(a=>{ const y=(a.date||"").slice(0,4); (byYear[y]=byYear[y]||[]).push(a); });
+  return `
+  <div class="page-head"><div><div class="eyebrow">Achievements & milestones</div><h1>Every win counts</h1><p class="sub">Big trophies and small breakthroughs both belong here. On a tough day, scroll back through this list.</p></div><button class="btn accent" data-act="add-ach">+ Log a win</button></div>
+  ${all.length?`<div class="chips" style="margin-bottom:18px">${["All","Milestones",...ACH_CATS.filter(c=>all.some(a=>a.category===c))].map(c=>`<button class="chip" data-af="${c}" aria-pressed="${achFilter===c}">${c}</button>`).join("")}</div>
+  <div class="card">${list.length?Object.keys(byYear).sort().reverse().map(y=>`<h2 style="font-size:28px;font-weight:900;margin:6px 0 16px;color:var(--ink-3)">${y}</h2><div class="timeline">${byYear[y].map(a=>`<div class="tl ${a.milestone?"milestone":""}"><div class="spread" style="align-items:flex-start"><div><div class="date">${fmtDate(a.date,{month:"long",day:"numeric"})}</div><h3>${esc(a.title)}</h3><div class="row" style="gap:6px"><span class="tag">${esc(a.category)}</span>${a.milestone?'<span class="tag accent">★ Milestone</span>':""}</div>${a.note?`<p style="margin:8px 0 0;color:var(--ink-2)">${esc(a.note)}</p>`:""}</div><div class="row" style="gap:0;flex-wrap:nowrap"><button class="icon-btn" data-edit-ach="${a.id}">Edit</button><button class="icon-btn danger" data-del-ach="${a.id}">Delete</button></div></div></div>`).join("")}</div>`).join(""):`<div class="empty">Nothing in this filter yet.</div>`}</div>`
+  :`<div class="card"><div class="empty">First varsity start? Personal best? Finally nailed that move? Spoke up in a team meeting? Log it.<div style="margin-top:14px"><button class="btn accent" data-act="add-ach">+ Log your first win</button></div></div></div>`}`;
+}
+after.achievements=function(){
+  document.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{ achFilter=b.dataset.af; render(); });
+  document.querySelectorAll("[data-edit-ach]").forEach(b=>b.onclick=()=>achModal(S.achievements.find(a=>a.id===b.dataset.editAch)));
+  document.querySelectorAll("[data-del-ach]").forEach(b=>b.onclick=()=>confirmDo("Delete this achievement?",()=>{ S.achievements=S.achievements.filter(a=>a.id!==b.dataset.delAch); persist(); render(); }));
+};
+function achModal(a){
+  const isNew=!a;
+  openModal(`<h2>${isNew?"Log a win":"Edit win"}</h2><form id="mf" class="grid">
+    <label class="f">What did you achieve?<input type="text" name="title" required value="${esc(a?.title)}" placeholder="e.g. Scored my first goal of the season"></label>
+    <div class="grid g2"><label class="f">Date<input type="date" name="date" value="${a?.date||today()}" required></label>
+    <label class="f">Category<select name="category">${ACH_CATS.map(c=>`<option ${a?.category===c?"selected":""}>${c}</option>`).join("")}</select></label></div>
+    <label class="f">Why it matters (optional)<textarea name="note" placeholder="How did it feel? What made it possible?">${esc(a?.note)}</textarea></label>
+    <label class="row" style="font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" name="milestone" ${a?.milestone?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)"> This is a major milestone</label>
+    <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn accent">Save</button></div></form>`,
+  fd=>{ const v={title:fd.get("title").trim(),date:fd.get("date"),category:fd.get("category"),note:fd.get("note").trim(),milestone:!!fd.get("milestone")}; if(!v.title) return false;
+    if(isNew) S.achievements.push({id:uid(),...v}); else Object.assign(a,v); persist(); render(); if(isNew) toast("Win logged 🏆"); });
+}
+
+/* ---------- GOALS ---------- */
+const GOAL_TYPES=["Athletic","Mental","Personal","Academic"];
+let goalFilter="Active";
+function vGoals(){
+  const list=S.goals.filter(g=> goalFilter==="All" ? true : goalFilter==="Done" ? goalPct(g)===100 : goalPct(g)<100);
+  return `
+  <div class="page-head"><div><div class="eyebrow">Personal goals tracker</div><h1>Where you're headed</h1><p class="sub">Break big goals into small steps you can check off. Progress updates as you go.</p></div><button class="btn accent" data-act="add-goal">+ New goal</button></div>
+  ${S.goals.length?`<div class="chips" style="margin-bottom:18px">${["Active","Done","All"].map(c=>`<button class="chip" data-gf="${c}" aria-pressed="${goalFilter===c}">${c}</button>`).join("")}</div>
+  ${list.length?`<div class="grid g2">${list.map(g=>{const p=goalPct(g);const due=g.due?daysBetween(today(),g.due):null;return `<div class="goal ${p===100?"done":""}">
+    <div class="spread" style="align-items:flex-start"><div><div class="row" style="gap:6px;margin-bottom:6px"><span class="tag ${g.type==="Mental"?"accent":"blue"}">${esc(g.type)}</span>${p===100?'<span class="tag good">✓ Complete</span>':due!=null?`<span class="tag">${due<0?`${-due}d overdue`:due===0?"Due today":`${due}d left`}</span>`:""}</div><h3>${esc(g.title)}</h3>${g.why?`<p class="muted" style="margin:2px 0 0">${esc(g.why)}</p>`:""}</div>
+    <div class="skill-num" style="flex:none">${p}<small>%</small></div></div>
+    <div class="bar ${p===100?"good":""}" style="margin-top:12px"><i style="width:${p}%"></i></div>
+    ${g.steps.length?`<ul class="steps">${g.steps.map((st,i)=>`<li><label><input type="checkbox" data-step="${g.id}" data-i="${i}" ${st.done?"checked":""}><span class="${st.done?"done-t":""}">${esc(st.t)}</span></label></li>`).join("")}</ul>`:""}
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <span class="muted">${g.due?`Target: ${fmtDate(g.due,{month:"short",day:"numeric",year:"numeric"})}`:""}</span>
+      <div class="row" style="gap:0">${p<100&&!g.steps.length?`<button class="icon-btn" data-gdone="${g.id}">Mark complete</button>`:""}${p===100&&g.status==="done"?`<button class="icon-btn" data-greopen="${g.id}">Reopen</button>`:""}<button class="icon-btn" data-edit-goal="${g.id}">Edit</button><button class="icon-btn danger" data-del-goal="${g.id}">Delete</button></div>
+    </div></div>`}).join("")}</div>`:`<div class="card"><div class="empty">${goalFilter==="Done"?"No completed goals yet — you're on your way.":"No active goals. Set a new one!"}</div></div>`}`
+  :`<div class="card"><div class="empty">Goals can be about your game, your mindset, or your life outside sport.<div style="margin-top:14px"><button class="btn accent" data-act="add-goal">+ Set your first goal</button></div></div></div>`}`;
+}
+after.goals=function(){
+  document.querySelectorAll("[data-gf]").forEach(b=>b.onclick=()=>{ goalFilter=b.dataset.gf; render(); });
+  document.querySelectorAll("[data-step]").forEach(b=>b.onchange=()=>{ const g=S.goals.find(x=>x.id===b.dataset.step); const was=goalPct(g); g.steps[+b.dataset.i].done=b.checked; persist(); render(); if(was<100&&goalPct(g)===100) toast("Goal complete! 🎉"); });
+  document.querySelectorAll("[data-gdone]").forEach(b=>b.onclick=()=>{ S.goals.find(x=>x.id===b.dataset.gdone).status="done"; persist(); render(); toast("Goal complete! 🎉"); });
+  document.querySelectorAll("[data-greopen]").forEach(b=>b.onclick=()=>{ S.goals.find(x=>x.id===b.dataset.greopen).status="active"; persist(); render(); });
+  document.querySelectorAll("[data-edit-goal]").forEach(b=>b.onclick=()=>goalModal(S.goals.find(g=>g.id===b.dataset.editGoal)));
+  document.querySelectorAll("[data-del-goal]").forEach(b=>b.onclick=()=>confirmDo("Delete this goal?",()=>{ S.goals=S.goals.filter(g=>g.id!==b.dataset.delGoal); persist(); render(); }));
+};
+function goalModal(g){
+  const isNew=!g;
+  openModal(`<h2>${isNew?"New goal":"Edit goal"}</h2><form id="mf" class="grid">
+    <label class="f">Goal<input type="text" name="title" required value="${esc(g?.title)}" placeholder="e.g. Make the starting lineup"></label>
+    <div class="grid g2"><label class="f">Type<select name="type">${GOAL_TYPES.map(c=>`<option ${g?.type===c?"selected":""}>${c}</option>`).join("")}</select></label>
+    <label class="f">Target date<input type="date" name="due" value="${g?.due||""}"></label></div>
+    <label class="f">Why it matters to me<input type="text" name="why" value="${esc(g?.why)}" placeholder="Optional"></label>
+    <label class="f">Steps to get there <span class="muted" style="font-weight:500">— one per line</span><textarea name="steps" placeholder="Extra shooting practice 3x a week&#10;Watch film every Sunday&#10;Ask coach for feedback">${esc((g?.steps||[]).map(s=>s.t).join("\n"))}</textarea></label>
+    <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn accent">Save</button></div></form>`,
+  fd=>{ const title=fd.get("title").trim(); if(!title) return false;
+    const lines=fd.get("steps").split("\n").map(s=>s.trim()).filter(Boolean);
+    const old=g?.steps||[]; const steps=lines.map(t=>({t,done:!!old.find(o=>o.t===t&&o.done)}));
+    const v={title,type:fd.get("type"),due:fd.get("due"),why:fd.get("why").trim(),steps};
+    if(isNew) S.goals.push({id:uid(),status:"active",...v}); else Object.assign(g,v); persist(); render(); });
+}
+
+/* ---------- modal / confirm ---------- */
+function openModal(html,onSave){
+  const bg=$("#modalBg"), m=$("#modal"); m.innerHTML=html; bg.classList.add("open");
+  const f=m.querySelector("form"); const first=m.querySelector("input,select,textarea,button"); first&&first.focus();
+  m.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeModal);
+  if(f) f.onsubmit=e=>{ e.preventDefault(); if(onSave(new FormData(f))!==false) closeModal(); };
+}
+function closeModal(){ $("#modalBg").classList.remove("open"); }
+$("#modalBg").addEventListener("mousedown",e=>{ if(e.target.id==="modalBg") closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+function confirmDo(msg,fn,label="Delete"){
+  openModal(`<h2>${esc(msg)}</h2><p class="muted">This can't be undone.</p><div class="actions"><button class="btn ghost" data-close>Cancel</button><button class="btn accent" id="okBtn">${label}</button></div>`);
+  $("#okBtn").onclick=()=>{ closeModal(); fn(); };
+}
+function menuModal(){
+  openModal(`<h2>More</h2><div class="grid"><button class="btn ghost" data-m="theme">Switch light / dark</button><button class="btn ghost" data-m="sample">Load sample data</button><button class="btn ghost" data-m="reset">Reset all data</button><p class="muted" id="mState"></p></div><div class="actions"><button class="btn" data-close>Done</button></div>`);
+  $("#mState").textContent=$("#saveText").textContent;
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ closeModal(); ({theme:toggleTheme,sample:askSample,reset:askReset})[b.dataset.m](); });
+}
+
+/* ---------- global actions ---------- */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-act]"); if(!a) return;
+  const act=a.dataset.act;
+  if(act==="edit-profile"){ editingProfile=true; render(); }
+  if(act==="cancel-profile"){ editingProfile=false; render(); }
+  if(act==="add-skill") skillModal();
+  if(act==="add-ach") achModal();
+  if(act==="add-goal") goalModal();
+  if(act==="sample") askSample();
+  if(act==="menu") menuModal();
+});
+function askSample(){ const has=S.checkins.length||S.skills.length||S.goals.length||S.achievements.length||S.profile.name;
+  if(has) confirmDo("Replace your data with sample data?",loadSample,"Replace"); else loadSample(); }
+function askReset(){ confirmDo("Reset everything?",()=>{ S=EMPTY(); draft=null; persist(); location.hash="#dashboard"; render(); toast("All data cleared"); },"Reset"); }
+$("#sampleBtn").onclick=askSample; $("#resetBtn").onclick=askReset;
+function toggleTheme(){ const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark?"light":"dark"; try{localStorage.setItem("btg-theme",r.dataset.theme)}catch(e){} render(); }
+$("#themeBtn").onclick=toggleTheme;
+try{ const th=localStorage.getItem("btg-theme"); if(th) document.documentElement.dataset.theme=th; }catch(e){}
+
+function loadSample(){
+  const t=today(); const D=n=>shiftDate(t,-n);
+  const ck=[]; const ctxs=["Practice","Practice","Game day","Training","Rest day","Practice","Game day"];
+  const moods=["Steady","Calm","Nervous","Fired up","Steady","Frustrated","Fired up","Calm"];
+  const wins=["Hit 8 of 10 free throws","Talked myself through a bad possession","Stayed vocal on defense","Finished my recovery routine","Good film session","Made the extra pass","Bounced back after a turnover"];
+  let base=5;
+  for(let i=27;i>=0;i--){ if(i%4===3) continue; base=Math.max(3,Math.min(9,base+(Math.random()*1.6-0.55)));
+    const o=Math.round(base); const j=v=>Math.max(1,Math.min(5,Math.round(v)));
+    ck.push({id:uid(),ts:i,date:D(i),context:ctxs[i%7],overall:o,focus:j(o/2+Math.random()),energy:j(o/2+Math.random()-.3),selftalk:j(o/2-0.6+Math.random()),prep:j(o/2+0.3),mood:moods[i%8],win:wins[i%7],mind:""}); }
+  const sk=(name,category,target,vals)=>({id:uid(),name,category,target,history:vals.map((v,i)=>({date:D((vals.length-1-i)*7),rating:v}))});
+  S={profile:{name:"Jordan Ellis",sport:"Basketball",position:"Point guard",team:"Westfield Hawks",jersey:"11",years:"7",why:"I love the speed of the game and the moment when the whole team clicks. Basketball is where I learned that I can do hard things.",mantra:"Next play.",strengths:["Court vision","Leading by example","Bouncing back"]},
+    checkins:ck,
+    skills:[sk("Ball handling","Technical",9,[6,6,7,7]),sk("Free throws","Technical",8,[5,6,6,7]),sk("Sprint speed","Physical",8,[6,7,7]),sk("Reading the defense","Tactical",8,[5,5,6,6]),sk("Staying calm under pressure","Mental",8,[4,5,5,6]),sk("Positive self-talk","Mental",9,[4,5,6,7])],
+    achievements:[{id:uid(),title:"First varsity start",date:D(40),category:"Game / competition",note:"Nervous all day, but I settled in after the first possession.",milestone:true},{id:uid(),title:"Career-high 9 assists",date:D(12),category:"Game / competition",note:"",milestone:false},{id:uid(),title:"Led warm-ups for the team",date:D(20),category:"Team",note:"Coach asked me to step up as a leader.",milestone:false},{id:uid(),title:"Honor roll",date:D(60),category:"Academic",note:"",milestone:false},{id:uid(),title:"Volunteered at youth camp",date:D(5),category:"Community",note:"Taught 8-year-olds how to dribble. They were so excited.",milestone:false},{id:uid(),title:"Made the regional all-star team",date:D(400),category:"Game / competition",note:"",milestone:true}],
+    goals:[{id:uid(),status:"active",title:"Shoot 80% from the free-throw line",type:"Athletic",due:D(-45),why:"Close games come down to free throws.",steps:[{t:"100 free throws after every practice",done:true},{t:"Build a consistent pre-shot routine",done:true},{t:"Track makes for 2 weeks",done:false},{t:"Hit 8/10 in three straight games",done:false}]},
+      {id:uid(),status:"active",title:"Reset quickly after mistakes",type:"Mental",due:D(-30),why:"One mistake shouldn't become three.",steps:[{t:"Pick a reset cue (clap + 'next play')",done:true},{t:"Use it every practice for 2 weeks",done:true},{t:"Ask coach how I look after turnovers",done:false}]},
+      {id:uid(),status:"active",title:"Get 8 hours of sleep on school nights",type:"Personal",due:"",why:"",steps:[{t:"Phone out of the room by 10pm",done:false},{t:"Same bedtime 5 nights in a row",done:false}]},
+      {id:uid(),status:"done",title:"Finish summer conditioning program",type:"Athletic",due:D(50),why:"",steps:[]}]};
+  draft=null; persist(); location.hash="#dashboard"; render(); toast("Sample data loaded");
+}
+
+/* ---------- boot ---------- */
+render();
+initStore();
+})();
+</script>
+</body>
+</html>
