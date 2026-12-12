@@ -53,7 +53,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side{position:sticky;top:0;height:100vh;padding:28px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;background:var(--surface)}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
 .brand-mark{width:36px;height:36px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex:none}
-.brand-name{font-family:Archivo;font-weight:900;font-size:17px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+.brand-name{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:900;font-size:17px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
 .brand-name small{display:block;font:600 11px Inter;letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase;margin-top:2px}
 .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:600;font-size:14px}
 .nav a:hover{background:var(--surface-2);color:var(--ink)}
@@ -82,16 +82,16 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.05}
 .span2{grid-column:span 2}
 /* forms */
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
-input[type=text],input[type=date],input[type=number],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;color:var(--ink);outline:none}
+input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;color:var(--ink);outline:none}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--series-1);box-shadow:0 0 0 3px var(--series-soft)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);font-weight:700;font-size:14px;cursor:pointer}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);font-weight:700;font-size:14px;cursor:pointer}
 .btn:hover{opacity:.9}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.ghost:hover{background:var(--surface-2)}
 .btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.sm{padding:6px 12px;font-size:13px}
-.icon-btn{background:none;border:0;color:var(--ink-3);cursor:pointer;padding:6px;border-radius:8px;font-size:13px;font-weight:600}
+.icon-btn{text-decoration:none;background:none;border:0;color:var(--ink-3);cursor:pointer;padding:6px;border-radius:8px;font-size:13px;font-weight:600}
 .icon-btn:hover{background:var(--surface-2);color:var(--ink)}
 .icon-btn.danger{color:var(--accent-ink)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -99,7 +99,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--series-1);box-shadow:
 /* scale picker */
 .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
 .scale.five{grid-template-columns:repeat(5,1fr)}
-.scale button{aspect-ratio:1/1;max-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:800 16px Archivo;cursor:pointer;color:var(--ink-2)}
+.scale button{aspect-ratio:1/1;max-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:800 16px Archivo,Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink-2)}
 .scale button:hover{border-color:var(--ink-3)}
 .scale button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .scale-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:6px}
@@ -113,11 +113,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--series-1);box-shadow:
 /* profile hero */
 .hero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;background:var(--ink);color:var(--surface);border-radius:20px;padding:26px 28px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;border:36px solid var(--accent);opacity:.9}
-.avatar{width:84px;height:84px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font:900 32px Archivo;color:#fff;position:relative;z-index:1}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font:900 32px Archivo,Inter,system-ui,sans-serif;color:#fff;position:relative;z-index:1}
 .hero h2{font-size:30px;font-weight:900;line-height:1}
 .hero .meta{opacity:.75;margin-top:6px;font-weight:500}
-.jersey{font:900 64px/1 Archivo;position:relative;z-index:1;color:var(--surface);-webkit-text-stroke:0;opacity:.95}
-.mantra{font-family:Archivo;font-weight:800;font-size:20px;line-height:1.25}
+.jersey{font:900 64px/1 Archivo,Inter,system-ui,sans-serif;position:relative;z-index:1;color:var(--surface);-webkit-text-stroke:0;opacity:.95}
+.mantra{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;font-size:20px;line-height:1.25}
 .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--surface-2);font-size:12px;font-weight:700;color:var(--ink-2)}
 .tag.accent{background:var(--accent-soft);color:var(--accent-ink)}
 .tag.good{background:var(--good-soft);color:var(--good)}
@@ -126,7 +126,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--series-1);box-shadow:
 .list{display:flex;flex-direction:column}
 .item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
-.score-badge{width:46px;height:46px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font:900 20px Archivo}
+.score-badge{width:46px;height:46px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font:900 20px Archivo,Inter,system-ui,sans-serif}
 .item h3{font-size:15px;font-weight:800}
 .item p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
 .muted{color:var(--ink-3);font-size:13px}
@@ -140,7 +140,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--series-1);box-shadow:
 .skill{padding:16px 0;border-top:1px solid var(--line)}
 .skill:first-child{border-top:0}
 .skill-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
-.skill-num{font:900 22px Archivo}
+.skill-num{font:900 22px Archivo,Inter,system-ui,sans-serif}
 .skill-num small{font:600 13px Inter;color:var(--ink-3)}
 .mini-scale{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
 .mini-scale button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:12px;cursor:pointer;color:var(--ink-2)}
@@ -166,7 +166,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--series-1);box-shadow:
 /* dashboard */
 .stat{display:flex;flex-direction:column;gap:4px}
 .stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.stat .v{font:900 40px/1 Archivo}
+.stat .v{font:900 40px/1 Archivo,Inter,system-ui,sans-serif}
 .stat .v small{font:600 15px Inter;color:var(--ink-3)}
 .stat .d{font-size:13px;color:var(--ink-2)}
 .chart-wrap{position:relative}
@@ -187,7 +187,7 @@ table.data th{color:var(--ink-3);font-weight:700;font-size:12px;text-transform:u
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .welcome{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}
-.big-quote{font:900 clamp(26px,3.6vw,38px)/1.08 Archivo}
+.big-quote{font:900 clamp(26px,3.6vw,38px)/1.08 Archivo,Inter,system-ui,sans-serif}
 .big-quote em{font-style:normal;color:var(--accent)}
 /* mobile */
 @media (max-width:900px){
@@ -208,6 +208,19 @@ table.data th{color:var(--ink-3);font-weight:700;font-size:12px;text-transform:u
 }
 .mobile-head{display:none;align-items:center;justify-content:space-between;margin-bottom:18px}
 @media (max-width:520px){ .scale{grid-template-columns:repeat(5,1fr)} .scale button{max-height:44px}}
+body.auth .side{display:none}
+body.auth .app{grid-template-columns:minmax(0,1fr)}
+.auth-wrap{min-height:calc(100vh - 72px);display:grid;place-items:center}
+.auth-card{width:min(460px,100%)}
+.auth-tabs{display:flex;gap:6px;margin:18px 0 20px;background:var(--surface-2);padding:4px;border-radius:999px}
+.auth-tabs button{flex:1;border:0;background:none;padding:9px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--ink-3)}
+.auth-tabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.err{color:var(--accent-ink);font-size:13px;font-weight:600;min-height:18px}
+.acct{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.acct b{color:var(--ink);font-size:13px}
+details.more{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+details.more summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink-2)}
+details.more[open] summary{margin-bottom:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -220,6 +233,7 @@ table.data th{color:var(--ink-3);font-weight:700;font-size:12px;text-transform:u
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot">
+      <div id="acct"></div>
       <div class="save-state" id="saveState"><span class="dot"></span><span id="saveText">Loading…</span></div>
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="sampleBtn">Load sample data</button>
@@ -239,6 +253,38 @@ const EMPTY = () => ({profile:{name:"",sport:"",position:"",team:"",jersey:"",ye
 let S = EMPTY();
 let store = null; // {load, save, kind}
 const LS_KEY = "btg-tracker-v1";
+
+/* ---------- A/B test ---------- */
+// Visitors are randomly assigned A or B once, and the choice is remembered in this browser.
+// Preview a version without changing your assignment: add ?variant=a or ?variant=b to the URL.
+const VARIANT_KEY = "btg-ab-variant";
+let PREVIEW = false;
+const VARIANT = (function(){
+  let q=null; try{ q=new URLSearchParams(location.search).get("variant"); }catch(e){}
+  if(q && /^[ab]$/i.test(q)){ PREVIEW=true; return q.toUpperCase(); }
+  try{ const v=localStorage.getItem(VARIANT_KEY); if(v==="A"||v==="B") return v; }catch(e){}
+  const v = Math.random()<0.5 ? "A" : "B";
+  try{ localStorage.setItem(VARIANT_KEY, v); }catch(e){}
+  return v;
+})();
+function track(){ try{ if(typeof window.clarity==="function") window.clarity.apply(window, arguments); }catch(e){} }
+track("set","variant",VARIANT);
+if(PREVIEW) track("set","variant_preview","true");
+document.documentElement.dataset.variant = VARIANT;
+
+/* ---------- Version B: accounts saved on this device ---------- */
+const ACCTS_KEY="btg-accounts", SESSION_KEY="btg-session";
+function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+async function hashPin(name,pin){
+  const txt=name.trim().toLowerCase()+"|"+pin;
+  try{ const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)); return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ return "p:"+txt; }
+}
+function accountStore(id){ const key="btg-acct-"+id; return {kind:"account", load:async()=>lsGet(key,null), save:async(d)=>{ if(!lsSet(key,d)) throw new Error("storage"); }}; }
+let session = VARIANT==="B" ? (function(){ const id=lsGet(SESSION_KEY,null); return id && lsGet(ACCTS_KEY,{})[id] ? id : null; })() : null;
+let authMode = "signup";
 
 const ICONS = {
   dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3v6h8V3zM3 21h8v-4H3z"/></svg>',
@@ -278,6 +324,7 @@ const skillFirst = s => s.history.length ? [...s.history].sort((a,b)=>a.date<b.d
 const goalPct = g => g.status==="done" ? 100 : (g.steps.length ? Math.round(100*g.steps.filter(x=>x.done).length/g.steps.length) : (g.progress||0));
 
 /* ---------- persistence ---------- */
+function saveLabel(){ return !store ? "Not saved" : store.kind==="cloud" ? "Saved to your account" : store.kind==="account" ? "Saved on this device" : "Saved in this browser"; }
 function setSave(kind,text){ const el=$("#saveState"); el.className="save-state "+kind; $("#saveText").textContent=text; }
 let saveTimer=null, saving=false, pending=false;
 function persist(){ clearTimeout(saveTimer); saveTimer=setTimeout(flush,600); setSave("busy","Saving…"); }
@@ -285,7 +332,7 @@ async function flush(){
   if(!store){ setSave("","Not saved"); return; }
   if(saving){ pending=true; return; }
   saving=true;
-  try{ await store.save(JSON.parse(JSON.stringify(S))); setSave("ok", store.kind==="cloud" ? "Saved to your account" : "Saved in this browser"); }
+  try{ await store.save(JSON.parse(JSON.stringify(S))); setSave("ok", saveLabel()); }
   catch(e){ console.warn(e); setSave("","Couldn't save — try again"); }
   saving=false;
   if(pending){ pending=false; flush(); }
@@ -303,6 +350,11 @@ function normalize(d){
   return {profile:p, checkins:d.checkins||[], skills:(d.skills||[]).map(s=>({...s,history:s.history||[]})), achievements:d.achievements||[], goals:(d.goals||[]).map(g=>({...g,steps:g.steps||[]}))};
 }
 async function initStore(){
+  if(VARIANT==="B"){
+    if(session){ store=accountStore(session); S=normalize(await store.load()); setSave("ok", saveLabel()); }
+    else { store=null; S=EMPTY(); setSave("","Not logged in"); }
+    render(); return;
+  }
   let cloud=null;
   try{
     if(window.claude && typeof window.claude.use==="function"){
@@ -327,7 +379,7 @@ async function initStore(){
     const local = await localStore().load(); if(local){ data=local; }
   }
   S = normalize(data);
-  setSave("ok", store.kind==="cloud" ? "Saved to your account" : "Saved in this browser");
+  setSave("ok", saveLabel());
   render();
 }
 
@@ -340,6 +392,10 @@ function renderNav(){
 window.addEventListener("hashchange", ()=>{ render(); window.scrollTo(0,0); });
 
 function render(){
+  if(VARIANT==="B" && !session){ document.body.classList.add("auth"); $("#main").innerHTML=vAuth(); afterAuth(); return; }
+  document.body.classList.remove("auth");
+  const acct=$("#acct");
+  if(acct) acct.innerHTML = VARIANT==="B" ? `<div class="acct"><span>Logged in as <b>${esc(lsGet(ACCTS_KEY,{})[session]?.name||S.profile.name)}</b></span><button class="btn ghost sm" data-act="logout">Log out</button></div>` : "";
   renderNav();
   const v=current();
   const m=$("#main");
@@ -347,9 +403,66 @@ function render(){
   after[v] && after[v]();
 }
 function mobileHead(){
-  return `<div class="mobile-head"><div class="row" style="gap:8px"><div class="brand-mark" style="width:30px;height:30px;border-radius:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18 L10 11 L14 14 L20 6" stroke="#eb6834" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b class="display" style="font-weight:900;text-transform:uppercase;font-size:14px">Beyond the Game</b></div><button class="icon-btn" data-act="menu">More</button></div>`;
+  return `<div class="mobile-head"><div class="row" style="gap:8px"><div class="brand-mark" style="width:30px;height:30px;border-radius:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18 L10 11 L14 14 L20 6" stroke="#eb6834" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b class="display" style="font-weight:900;text-transform:uppercase;font-size:14px">Beyond the Game</b></div><div class="row" style="gap:0">${VARIANT==="B"?`<button class="icon-btn" data-act="logout">Log out</button>`:""}<button class="icon-btn" data-act="menu">More</button></div></div>`;
 }
 const after = {};
+
+/* ---------- Version B: create profile / log in ---------- */
+function vAuth(){
+  const su = authMode==="signup";
+  return `<div class="auth-wrap"><div class="card auth-card">
+    <div class="row" style="gap:10px"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 18 L10 11 L14 14 L20 6" stroke="#eb6834" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="6" r="2.4" fill="#fff"/></svg></div><div class="brand-name">Beyond the Game<small>Confidence tracker</small></div></div>
+    <h1 style="font-size:30px;margin-top:22px">${su?"Create your profile":"Welcome back"}</h1>
+    <p class="sub">${su?"It takes 30 seconds. You can add more about yourself later.":"Log in to pick up where you left off."}</p>
+    <div class="auth-tabs" role="group"><button type="button" data-auth="signup" aria-pressed="${su}">Create profile</button><button type="button" data-auth="login" aria-pressed="${!su}">Log in</button></div>
+    <form id="authForm" class="grid" style="gap:14px" novalidate>
+      <label class="f">Name<input type="text" name="name" autocomplete="name" placeholder="First and last name" required></label>
+      ${su?`<label class="f">School<input type="text" name="school" placeholder="e.g. Westfield High"></label>
+      <label class="f">Sport<input type="text" name="sport" placeholder="e.g. Basketball" required></label>`:""}
+      <label class="f">${su?"Create a 4-digit PIN":"PIN"}<input type="password" name="pin" inputmode="numeric" maxlength="4" autocomplete="${su?"new-password":"current-password"}" placeholder="••••" required></label>
+      <div class="err" id="authErr" role="alert"></div>
+      <button class="btn accent" type="submit" style="justify-content:center">${su?"Create profile":"Log in"}</button>
+    </form>
+    <p class="muted" style="margin:16px 0 0;text-align:center">${su?`Already have a profile? <button class="linkbtn" style="font-size:13px" data-auth="login">Log in</button>`:`New here? <button class="linkbtn" style="font-size:13px" data-auth="signup">Create a profile</button>`}</p>
+    <p class="muted" style="margin:10px 0 0;text-align:center;font-size:12px">Your profile is saved on this device only.</p>
+  </div></div>`;
+}
+function afterAuth(){
+  document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>{ authMode=b.dataset.auth; render(); });
+  const f=$("#authForm"), err=$("#authErr");
+  f.querySelector("input").focus();
+  f.onsubmit=async e=>{
+    e.preventDefault(); const fd=new FormData(f);
+    const name=(fd.get("name")||"").trim(), pin=(fd.get("pin")||"").trim();
+    const accts=lsGet(ACCTS_KEY,{});
+    const existing=Object.entries(accts).find(([,a])=>a.name.toLowerCase()===name.toLowerCase());
+    if(!name){ err.textContent="Please enter your name."; return; }
+    if(!/^\d{4}$/.test(pin)){ err.textContent="Your PIN should be 4 numbers."; return; }
+    if(authMode==="signup"){
+      const sport=(fd.get("sport")||"").trim(), school=(fd.get("school")||"").trim();
+      if(!sport){ err.textContent="Please enter your sport."; return; }
+      if(existing){ err.textContent="That name already has a profile on this device. Log in instead."; return; }
+      const id=uid();
+      accts[id]={name, pin:await hashPin(name,pin), created:Date.now()};
+      if(!lsSet(ACCTS_KEY,accts)){ err.textContent="This browser isn't allowing saves. Try turning off private browsing."; return; }
+      const data=EMPTY(); data.profile.name=name; data.profile.team=school; data.profile.sport=sport;
+      session=id; lsSet(SESSION_KEY,id); store=accountStore(id); S=normalize(data); flush();
+      track("event","profile_created"); track("event","signup");
+      location.hash="#dashboard"; render(); toast(`Welcome, ${name.split(" ")[0]}!`);
+    } else {
+      if(!existing || existing[1].pin!==await hashPin(name,pin)){ err.textContent="That name and PIN don't match a profile on this device."; return; }
+      session=existing[0]; lsSet(SESSION_KEY,session); store=accountStore(session); S=normalize(await store.load());
+      track("event","login");
+      location.hash="#dashboard"; render(); setSave("ok", saveLabel()); toast(`Welcome back, ${existing[1].name.split(" ")[0]}!`);
+    }
+  };
+}
+async function logout(){
+  clearTimeout(saveTimer); if(store) await flush();
+  track("event","logout");
+  session=null; lsDel(SESSION_KEY); store=null; S=EMPTY(); draft=null; editingProfile=false; authMode="login";
+  setSave("","Not logged in"); closeModal(); render(); toast("You're logged out");
+}
 
 /* ---------- DASHBOARD ---------- */
 function vDashboard(){
@@ -361,7 +474,7 @@ function vDashboard(){
       <div>
         <div class="big-quote">Confidence is a skill.<br><em>Train it like one.</em></div>
         <p class="sub" style="margin-top:14px">Check in on how you feel, track the skills you're building, and keep a record of every win — on the field and off it. Your dashboard fills in as you go.</p>
-        <div class="row" style="margin-top:18px"><a class="btn accent" href="#profile">Set up my profile</a><a class="btn ghost" href="#checkin">Do my first check-in</a></div>
+        <div class="row" style="margin-top:18px"><a class="btn accent" href="#profile">${S.profile.name?"View my profile":"Set up my profile"}</a><a class="btn ghost" href="#checkin">Do my first check-in</a></div>
       </div>
       <div class="list">
         ${[["profile","Athlete Profile","Who you are beyond the stats"],["checkin","Confidence Check-In","A 60-second gut check, any day"],["skills","Skills Tracker","Rate yourself, watch the climb"],["achievements","Wins & Milestones","Every win counts — write it down"],["goals","Personal Goals","Big goals, broken into steps"]].map(([k,t,d])=>`<a href="#${k}" class="item" style="text-decoration:none;color:inherit;grid-template-columns:auto 1fr"><div class="score-badge" style="width:40px;height:40px"><span style="width:18px;height:18px;display:block">${ICONS[k]}</span></div><div><h3>${t}</h3><p>${d}</p></div></a>`).join("")}
@@ -488,18 +601,24 @@ function vProfile(){
   if(empty||editingProfile) return `
   <div class="page-head"><div><div class="eyebrow">Athlete profile</div><h1>${empty?"Tell us about you":"Edit profile"}</h1><p class="sub">This is about the whole you — not just the stat line.</p></div></div>
   <form class="card" id="profileForm">
-    <div class="grid g2">
+    ${VARIANT==="B"?`<div class="grid g3">
       <label class="f">Name<input type="text" name="name" value="${esc(p.name)}" placeholder="First and last name" required></label>
+      <label class="f">School<input type="text" name="team" value="${esc(p.team)}" placeholder="e.g. Westfield High"></label>
       <label class="f">Sport<input type="text" name="sport" value="${esc(p.sport)}" placeholder="e.g. Basketball"></label>
+    </div>
+    <details class="more" style="margin-top:18px"><summary>Add more about you (optional)</summary>`:""}
+    <div class="grid g2">
+      ${VARIANT==="B"?"":`<label class="f">Name<input type="text" name="name" value="${esc(p.name)}" placeholder="First and last name" required></label>
+      <label class="f">Sport<input type="text" name="sport" value="${esc(p.sport)}" placeholder="e.g. Basketball"></label>`}
       <label class="f">Position / event<input type="text" name="position" value="${esc(p.position)}" placeholder="e.g. Point guard"></label>
-      <label class="f">Team / club / school<input type="text" name="team" value="${esc(p.team)}" placeholder="e.g. Westfield Hawks"></label>
+      ${VARIANT==="B"?"":`<label class="f">Team / club / school<input type="text" name="team" value="${esc(p.team)}" placeholder="e.g. Westfield Hawks"></label>`}
       <label class="f">Jersey number<input type="text" name="jersey" value="${esc(p.jersey)}" placeholder="e.g. 23" maxlength="3"></label>
       <label class="f">Years playing<input type="number" min="0" max="60" name="years" value="${esc(p.years)}" placeholder="e.g. 6"></label>
       <label class="f span2">Why I play<textarea name="why" placeholder="What do you love about your sport?">${esc(p.why)}</textarea></label>
       <label class="f span2">My mantra<input type="text" name="mantra" value="${esc(p.mantra)}" placeholder="A phrase that resets you, e.g. “Next play.”"></label>
       <div class="span2"><label class="f" style="margin-bottom:8px">Three strengths I bring — on or off the field</label>
         <div class="grid g3">${p.strengths.map((s,i)=>`<input type="text" name="s${i}" value="${esc(s)}" placeholder="${["e.g. Court vision","e.g. Leadership","e.g. Never quits"][i]}">`).join("")}</div></div>
-    </div>
+    </div>${VARIANT==="B"?"</details>":""}
     <div class="row" style="margin-top:20px;justify-content:flex-end">${!empty?`<button type="button" class="btn ghost" data-act="cancel-profile">Cancel</button>`:""}<button class="btn accent" type="submit">Save profile</button></div>
   </form>`;
   const strengths=p.strengths.filter(Boolean);
@@ -529,8 +648,11 @@ function vProfile(){
 after.profile=function(){
   const f=$("#profileForm"); if(!f) return;
   f.onsubmit=e=>{ e.preventDefault(); const fd=new FormData(f);
+    if(!String(fd.get("name")||"").trim()){ toast("Please add your name"); return; }
+    const isNew=!S.profile.name;
     S.profile={name:fd.get("name").trim(),sport:fd.get("sport").trim(),position:fd.get("position").trim(),team:fd.get("team").trim(),jersey:fd.get("jersey").trim(),years:fd.get("years"),why:fd.get("why").trim(),mantra:fd.get("mantra").trim(),strengths:[0,1,2].map(i=>fd.get("s"+i).trim())};
     editingProfile=false; persist(); render(); toast("Profile saved");
+    if(isNew) track("event","profile_created");
   };
 };
 
@@ -575,7 +697,7 @@ after.checkin=function(){
   f.querySelectorAll("[data-dim]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dim; draft[k]=+b.dataset.v; f.querySelectorAll(`[data-dim="${k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b)); });
   f.onsubmit=e=>{ e.preventDefault(); sync();
     if(!draft.overall){ $("#ckErr").textContent="Pick an overall confidence number first."; return; }
-    S.checkins.push({...draft,id:uid(),ts:Date.now()}); draft=null; persist(); render(); toast("Check-in saved — nice work showing up.");
+    S.checkins.push({...draft,id:uid(),ts:Date.now()}); draft=null; track("event","checkin_saved"); persist(); render(); toast("Check-in saved — nice work showing up.");
   };
   document.querySelectorAll("[data-del-ck]").forEach(b=>b.onclick=()=>confirmDo("Delete this check-in?",()=>{ S.checkins=S.checkins.filter(c=>c.id!==b.dataset.delCk); persist(); render(); }));
 };
@@ -711,9 +833,9 @@ function confirmDo(msg,fn,label="Delete"){
   $("#okBtn").onclick=()=>{ closeModal(); fn(); };
 }
 function menuModal(){
-  openModal(`<h2>More</h2><div class="grid"><button class="btn ghost" data-m="theme">Switch light / dark</button><button class="btn ghost" data-m="sample">Load sample data</button><button class="btn ghost" data-m="reset">Reset all data</button><p class="muted" id="mState"></p></div><div class="actions"><button class="btn" data-close>Done</button></div>`);
+  openModal(`<h2>More</h2><div class="grid"><button class="btn ghost" data-m="theme">Switch light / dark</button><button class="btn ghost" data-m="sample">Load sample data</button><button class="btn ghost" data-m="reset">Reset all data</button>${VARIANT==="B"?`<button class="btn ghost" data-m="logout">Log out</button>`:""}<p class="muted" id="mState"></p></div><div class="actions"><button class="btn" data-close>Done</button></div>`);
   $("#mState").textContent=$("#saveText").textContent;
-  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ closeModal(); ({theme:toggleTheme,sample:askSample,reset:askReset})[b.dataset.m](); });
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ closeModal(); ({theme:toggleTheme,sample:askSample,reset:askReset,logout})[b.dataset.m](); });
 }
 
 /* ---------- global actions ---------- */
@@ -727,10 +849,11 @@ document.addEventListener("click",e=>{
   if(act==="add-goal") goalModal();
   if(act==="sample") askSample();
   if(act==="menu") menuModal();
+  if(act==="logout") logout();
 });
 function askSample(){ const has=S.checkins.length||S.skills.length||S.goals.length||S.achievements.length||S.profile.name;
   if(has) confirmDo("Replace your data with sample data?",loadSample,"Replace"); else loadSample(); }
-function askReset(){ confirmDo("Reset everything?",()=>{ S=EMPTY(); draft=null; persist(); location.hash="#dashboard"; render(); toast("All data cleared"); },"Reset"); }
+function askReset(){ confirmDo("Reset everything?",()=>{ const keep=S.profile; S=EMPTY(); if(VARIANT==="B"){ S.profile.name=keep.name; S.profile.team=keep.team; S.profile.sport=keep.sport; } draft=null; persist(); location.hash="#dashboard"; render(); toast("All data cleared"); },"Reset"); }
 $("#sampleBtn").onclick=askSample; $("#resetBtn").onclick=askReset;
 function toggleTheme(){ const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark?"light":"dark"; try{localStorage.setItem("btg-theme",r.dataset.theme)}catch(e){} render(); }
 $("#themeBtn").onclick=toggleTheme;
