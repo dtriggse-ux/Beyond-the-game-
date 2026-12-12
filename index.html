@@ -285,6 +285,17 @@ async function hashPin(name,pin){
 function accountStore(id){ const key="btg-acct-"+id; return {kind:"account", load:async()=>lsGet(key,null), save:async(d)=>{ if(!lsSet(key,d)) throw new Error("storage"); }}; }
 let session = VARIANT==="B" ? (function(){ const id=lsGet(SESSION_KEY,null); return id && lsGet(ACCTS_KEY,{})[id] ? id : null; })() : null;
 let authMode = "signup";
+// Completion tracking: timer starts when the log-in / create-profile screen appears,
+// and stops when the person gets into their account (create profile or log in).
+let authShownAt = null;
+function timeBucket(sec){ return sec<10 ? "0-10s" : sec<30 ? "10-30s" : sec<60 ? "30-60s" : "60s+"; }
+function trackCompleted(){
+  if(authShownAt==null) return;
+  const sec=(performance.now()-authShownAt)/1000;
+  track("set","time_to_complete",timeBucket(sec));
+  track("event","completed");
+  authShownAt=null;
+}
 
 const ICONS = {
   dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3v6h8V3zM3 21h8v-4H3z"/></svg>',
@@ -392,7 +403,7 @@ function renderNav(){
 window.addEventListener("hashchange", ()=>{ render(); window.scrollTo(0,0); });
 
 function render(){
-  if(VARIANT==="B" && !session){ document.body.classList.add("auth"); $("#main").innerHTML=vAuth(); afterAuth(); return; }
+  if(VARIANT==="B" && !session){ if(authShownAt==null) authShownAt=performance.now(); document.body.classList.add("auth"); $("#main").innerHTML=vAuth(); afterAuth(); return; }
   document.body.classList.remove("auth");
   const acct=$("#acct");
   if(acct) acct.innerHTML = VARIANT==="B" ? `<div class="acct"><span>Logged in as <b>${esc(lsGet(ACCTS_KEY,{})[session]?.name||S.profile.name)}</b></span><button class="btn ghost sm" data-act="logout">Log out</button></div>` : "";
@@ -447,12 +458,12 @@ function afterAuth(){
       if(!lsSet(ACCTS_KEY,accts)){ err.textContent="This browser isn't allowing saves. Try turning off private browsing."; return; }
       const data=EMPTY(); data.profile.name=name; data.profile.team=school; data.profile.sport=sport;
       session=id; lsSet(SESSION_KEY,id); store=accountStore(id); S=normalize(data); flush();
-      track("event","profile_created"); track("event","signup");
+      track("event","profile_created"); track("event","signup"); trackCompleted();
       location.hash="#dashboard"; render(); toast(`Welcome, ${name.split(" ")[0]}!`);
     } else {
       if(!existing || existing[1].pin!==await hashPin(name,pin)){ err.textContent="That name and PIN don't match a profile on this device."; return; }
       session=existing[0]; lsSet(SESSION_KEY,session); store=accountStore(session); S=normalize(await store.load());
-      track("event","login");
+      track("event","login"); trackCompleted();
       location.hash="#dashboard"; render(); setSave("ok", saveLabel()); toast(`Welcome back, ${existing[1].name.split(" ")[0]}!`);
     }
   };
